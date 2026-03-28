@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3:*)",
+      "Bash(unzip -p \"Тести 2019-20 \\(М1\\).docx\" word/document.xml)",
+      "Bash(sed 's/<[^>]*>//g')"
+    ]
+  }
+}

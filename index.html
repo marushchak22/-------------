@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Медичні тести</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 780px;
+  }
+
+  header {
+    text-align: center;
+    padding: 24px 0 16px;
+  }
+
+  header h1 {
+    font-size: 1.4rem;
+    color: #1a202c;
+    font-weight: 700;
+  }
+
+  header p {
+    color: #718096;
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin: 12px 0 8px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: #718096;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #4299e1;
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .score-inline {
+    font-size: 0.82rem;
+    color: #718096;
+  }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 28px 28px 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-top: 8px;
+  }
+
+  .question-text {
+    font-size: 1.05rem;
+    color: #2d3748;
+    line-height: 1.6;
+    margin-bottom: 22px;
+    font-weight: 500;
+  }
+
+  /* Answer buttons */
+  .answers {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .answer-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #f7fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.95rem;
+    color: #2d3748;
+    transition: border-color 0.15s, background 0.15s;
+    width: 100%;
+    line-height: 1.5;
+  }
+
+  .answer-btn:hover:not(:disabled) {
+    border-color: #90cdf4;
+    background: #ebf8ff;
+  }
+
+  .answer-btn .letter {
+    font-weight: 700;
+    color: #4299e1;
+    min-width: 20px;
+    flex-shrink: 0;
+  }
+
+  .answer-btn.correct {
+    border-color: #48bb78;
+    background: #f0fff4;
+    color: #22543d;
+  }
+
+  .answer-btn.correct .letter { color: #48bb78; }
+
+  .answer-btn.wrong {
+    border-color: #fc8181;
+    background: #fff5f5;
+    color: #742a2a;
+  }
+
+  .answer-btn.wrong .letter { color: #fc8181; }
+
+  .answer-btn.reveal {
+    border-color: #48bb78;
+    background: #f0fff4;
+    color: #22543d;
+  }
+
+  .answer-btn.reveal .letter { color: #48bb78; }
+
+  .answer-btn:disabled { cursor: default; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    display: none;
+    line-height: 1.5;
+  }
+
+  .feedback.correct {
+    background: #f0fff4;
+    border: 1px solid #9ae6b4;
+    color: #22543d;
+  }
+
+  .feedback.wrong {
+    background: #fff5f5;
+    border: 1px solid #feb2b2;
+    color: #742a2a;
+  }
+
+  .feedback-icon { font-size: 1.1rem; margin-right: 6px; }
+
+  /* Next button */
+  .btn-next {
+    margin-top: 16px;
+    padding: 11px 28px;
+    background: #4299e1;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+    transition: background 0.15s;
+  }
+
+  .btn-next:hover { background: #3182ce; }
+
+  /* Result screen */
+  .result-screen {
+    display: none;
+    text-align: center;
+    padding: 32px 28px;
+  }
+
+  .result-screen .big-score {
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: #4299e1;
+  }
+
+  .result-screen .big-score span {
+    font-size: 1.8rem;
+    color: #718096;
+    font-weight: 400;
+  }
+
+  .result-screen p {
+    color: #718096;
+    margin: 8px 0 28px;
+    font-size: 1rem;
+  }
+
+  .btn-restart {
+    padding: 12px 32px;
+    background: #4299e1;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-restart:hover { background: #3182ce; }
+
+  /* Loading / error */
+  #loading, #error {
+    text-align: center;
+    padding: 60px 20px;
+    color: #718096;
+  }
+
+  #error { color: #e53e3e; }
+
+  @media (max-width: 500px) {
+    .card { padding: 20px 16px; }
+    .question-text { font-size: 0.98rem; }
+    .answer-btn { font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Гігієна та Екологія — Тести 2019-20</h1>
+    <p>Натисни на варіант відповіді</p>
+  </header>
+
+  <div id="loading">Завантаження тестів...</div>
+  <div id="error" style="display:none"></div>
+
+  <div id="quiz" style="display:none">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-text">Питання 1 з 0</span>
+        <span class="score-inline" id="score-text">Правильно: 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="card" id="question-card">
+      <div class="question-text" id="question-text"></div>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Далі →</button>
+    </div>
+
+    <div class="result-screen" id="result-screen">
+      <div class="big-score" id="final-score"></div>
+      <p id="final-msg"></p>
+      <button class="btn-restart" onclick="restart()">Почати знову</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let questions = [];
+let current = 0;
+let correct = 0;
+let answered = false;
+
+// Перемішування масиву (Fisher-Yates)
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+async function loadQuestions() {
+  try {
+    const resp = await fetch('questions.json');
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    questions = await resp.json();
+    if (!questions.length) throw new Error('Файл порожній');
+    shuffle(questions);
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('quiz').style.display = 'block';
+    showQuestion();
+  } catch (e) {
+    document.getElementById('loading').style.display = 'none';
+    const err = document.getElementById('error');
+    err.style.display = 'block';
+    err.innerHTML = `
+      <strong>Не вдалося завантажити тести.</strong><br><br>
+      ${e.message}<br><br>
+      Переконайся що:<br>
+      1. Запустив <code>python parse_tests.py</code><br>
+      2. Файл <code>questions.json</code> знаходиться в тій же папці що й <code>index.html</code><br>
+      3. Відкриваєш сайт через VSCode Live Server або інший локальний сервер
+         (не просто подвійний клік на файл — браузер блокує fetch з file://)
+    `;
+  }
+}
+
+function showQuestion() {
+  answered = false;
+  const q = questions[current];
+  const total = questions.length;
+
+  // Прогрес
+  document.getElementById('progress-text').textContent = `Питання ${current + 1} з ${total}`;
+  document.getElementById('score-text').textContent = `Правильно: ${correct}`;
+  document.getElementById('progress-fill').style.width = `${(current / total) * 100}%`;
+
+  // Текст питання
+  document.getElementById('question-text').textContent = q.question;
+
+  // Варіанти
+  const answersEl = document.getElementById('answers');
+  answersEl.innerHTML = '';
+  // Перемішуємо варіанти щоразу
+  const shuffled = shuffle([...q.answers]);
+  shuffled.forEach((ans, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.dataset.correct = ans.correct;
+    btn.dataset.letter = ans.letter;
+    btn.innerHTML = `<span class="letter">${ans.letter}.</span><span>${escHtml(ans.text)}</span>`;
+    btn.onclick = () => selectAnswer(btn, ans.correct, q);
+    answersEl.appendChild(btn);
+  });
+
+  // Скидаємо фідбек і кнопку
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'none';
+  fb.className = 'feedback';
+  document.getElementById('btn-next').style.display = 'none';
+
+  // Показуємо картку, ховаємо результат
+  document.getElementById('question-card').style.display = 'block';
+  document.getElementById('result-screen').style.display = 'none';
+}
+
+function selectAnswer(btn, isCorrect, q) {
+  if (answered) return;
+  answered = true;
+
+  const allBtns = document.querySelectorAll('.answer-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback');
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    fb.className = 'feedback correct';
+    fb.innerHTML = '<span class="feedback-icon">✓</span> <strong>Правильно!</strong>';
+    fb.style.display = 'block';
+    correct++;
+    // Автоматичний перехід через 1.2 сек
+    setTimeout(nextQuestion, 1200);
+  } else {
+    btn.classList.add('wrong');
+    // Підсвічуємо правильну
+    const correctAns = q.answers.find(a => a.correct);
+    allBtns.forEach(b => {
+      if (b.dataset.correct === 'true') b.classList.add('reveal');
+    });
+    const correctText = correctAns ? `<strong>${correctAns.letter}.</strong> ${escHtml(correctAns.text)}` : '';
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `<span class="feedback-icon">✗</span> <strong>Неправильно.</strong> Правильна відповідь:<br>${correctText}`;
+    fb.style.display = 'block';
+    document.getElementById('btn-next').style.display = 'inline-block';
+  }
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResult();
+  } else {
+    showQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('question-card').style.display = 'none';
+  const result = document.getElementById('result-screen');
+  result.style.display = 'block';
+
+  const pct = Math.round((correct / questions.length) * 100);
+  document.getElementById('final-score').innerHTML =
+    `${correct} <span>/ ${questions.length}</span>`;
+
+  let msg = '';
+  if (pct >= 90) msg = `Відмінно! ${pct}% правильних відповідей.`;
+  else if (pct >= 70) msg = `Добре! ${pct}% правильних відповідей.`;
+  else if (pct >= 50) msg = `Непогано, але є над чим попрацювати. ${pct}%`;
+  else msg = `Треба більше практики. ${pct}% правильних.`;
+  document.getElementById('final-msg').textContent = msg;
+
+  document.getElementById('progress-fill').style.width = '100%';
+  document.getElementById('progress-text').textContent = `Завершено`;
+  document.getElementById('score-text').textContent = `Правильно: ${correct} з ${questions.length}`;
+}
+
+function restart() {
+  current = 0;
+  correct = 0;
+  shuffle(questions);
+  result = document.getElementById('result-screen');
+  result.style.display = 'none';
+  document.getElementById('question-card').style.display = 'block';
+  showQuestion();
+}
+
+function escHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+loadQuestions();
+</script>
+</body>
+</html>
